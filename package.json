@@ -1,0 +1,57 @@
+{
+	"name": "tecnoserv",
+	"private": true,
+	"version": "0.1.0",
+	"engines": {
+		"node": "24.13.0"
+	},
+	"workspaces": [
+		"backend",
+		"frontend"
+	],
+	"scripts": {
+		"db:generate": "npm run db:generate -w backend",
+		"db:migrate": "npm run db:migrate -w backend",
+		"seed": "npm run seed -w backend",
+		"build": "npm run db:generate && npm run build --workspaces",
+		"start": "npm run start -w backend",
+		"dev": "npm run build && concurrently -k \"npm run watch -w backend\" \"npm run watch -w frontend\" \"npm run dev -w backend\"",
+		"typecheck": "npm run typecheck --workspaces",
+		"lint": "eslint backend/src backend/prisma backend/prisma.config.ts frontend/src",
+		"format": "prettier --write backend frontend README.md package.json compose.yaml eslint.config.mjs",
+		"format:check": "prettier --check backend frontend README.md package.json compose.yaml eslint.config.mjs",
+		"test": "npm run test -w backend",
+		"coverage": "npm run coverage -w backend"
+	},
+	"prettier": {
+		"useTabs": true,
+		"tabWidth": 4,
+		"singleQuote": true,
+		"trailingComma": "all",
+		"overrides": [
+			{
+				"files": [
+					"*.yaml",
+					"*.yml"
+				],
+				"options": {
+					"useTabs": false,
+					"tabWidth": 2
+				}
+			}
+		]
+	},
+	"devDependencies": {
+		"@eslint/js": "10.0.1",
+		"concurrently": "^9.2.1",
+		"eslint": "10.16.0",
+		"eslint-config-prettier": "^10.1.8",
+		"globals": "^16.5.0",
+		"prettier": "^3.7.4",
+		"typescript": "5.9.3",
+		"typescript-eslint": "^8.51.0"
+	},
+	"overrides": {
+		"effect": "3.22.6"
+	}
+}
