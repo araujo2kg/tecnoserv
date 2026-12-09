@@ -1,0 +1,13 @@
+export const messages: Record<string, string> = {
+	INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
+	UNAUTHENTICATED: 'A sessão expirou. Entre novamente.',
+	FORBIDDEN: 'O seu perfil não tem permissão para essa ação.',
+	ORIGIN_DENIED: 'A origem da solicitação não foi autorizada.',
+	CSRF_DENIED: 'A sessão não pôde validar a solicitação. Entre novamente.',
+	INVALID_INPUT: 'Revise os campos e tente novamente.',
+	NOT_FOUND: 'O registro não foi encontrado.',
+	TOO_MANY_ATTEMPTS:
+		'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
+};
+export const fallback =
+	'Não foi possível concluir a solicitação. Tente novamente.';
