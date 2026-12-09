@@ -1,0 +1,122 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  ATTENDANT
+  ADMIN
+}
+
+enum OrderStatus {
+  OPEN
+  IN_PROGRESS
+  READY_FOR_PICKUP
+  COMPLETED
+  CANCELLED
+}
+
+enum QuoteDecision {
+  APPROVED
+  DECLINED
+}
+
+enum AuditAction {
+  ORDER_CREATED
+  ORDER_CANCELLED
+}
+
+model User {
+  id           String               @id @default(uuid()) @db.Char(36)
+  email        String               @unique @db.VarChar(254)
+  name         String               @db.VarChar(100)
+  passwordHash String               @db.VarChar(255)
+  role         Role
+  sessions     Session[]
+  orders       ServiceOrder[]
+  history      OrderStatusHistory[]
+  audit        AuditEvent[]
+}
+
+model Session {
+  tokenHash String   @id @db.Char(64)
+  csrfToken String   @db.Char(64)
+  expiresAt DateTime
+  userId    String   @db.Char(36)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model Customer {
+  id      String   @id @default(uuid()) @db.Char(36)
+  name    String   @db.VarChar(100)
+  phone   String   @db.VarChar(30)
+  devices Device[]
+
+  @@index([name])
+}
+
+model Device {
+  id         String         @id @default(uuid()) @db.Char(36)
+  customerId String         @db.Char(36)
+  customer   Customer       @relation(fields: [customerId], references: [id])
+  name       String         @db.VarChar(100)
+  orders     ServiceOrder[]
+}
+
+model ServiceOrder {
+  id               String               @id @default(uuid()) @db.Char(36)
+  number           Int                  @unique @default(autoincrement())
+  deviceId         String               @db.Char(36)
+  device           Device               @relation(fields: [deviceId], references: [id])
+  creatorId        String               @db.Char(36)
+  creator          User                 @relation(fields: [creatorId], references: [id])
+  issue            String               @db.VarChar(1000)
+  diagnosis        String?              @db.VarChar(1000)
+  quote            Decimal?             @db.Decimal(10, 2)
+  quoteDecision    QuoteDecision?
+  status           OrderStatus          @default(OPEN)
+  version          Int                  @default(0)
+  idempotencyKey   String               @db.Char(64)
+  requestDigest    String               @db.Char(64)
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  history          OrderStatusHistory[]
+
+  @@unique([creatorId, idempotencyKey])
+  @@index([status, createdAt, id])
+  @@index([createdAt, id])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(uuid()) @db.Char(36)
+  orderId   String      @db.Char(36)
+  order     ServiceOrder @relation(fields: [orderId], references: [id])
+  actorId   String      @db.Char(36)
+  actor     User        @relation(fields: [actorId], references: [id])
+  from      OrderStatus?
+  to        OrderStatus
+  reason    String?     @db.VarChar(500)
+  version   Int
+  createdAt DateTime    @default(now())
+
+  @@unique([orderId, version])
+}
+
+model AuditEvent {
+  id        String      @id @default(uuid()) @db.Char(36)
+  actorId   String      @db.Char(36)
+  actor     User        @relation(fields: [actorId], references: [id])
+  action    AuditAction
+  targetId  String      @db.Char(36)
+  requestId String      @db.Char(36)
+  createdAt DateTime    @default(now())
+
+  @@index([createdAt, id])
+}
