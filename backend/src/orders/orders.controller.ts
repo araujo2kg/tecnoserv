@@ -14,9 +14,11 @@ import {
 	Res,
 	UseGuards,
 } from '@nestjs/common';
+import { ApiCookieAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Audited } from '../audit/audit.decorator';
 import { AdminGuard } from '../auth/admin.guard';
+import { csrfHeader, sessionCookie } from '../auth/auth.constants';
 import { SessionGuard } from '../auth/session.guard';
 import {
 	requireActor,
@@ -24,6 +26,12 @@ import {
 	type ApiRequest,
 } from '../shared/http/request-context';
 import { idempotencyHeader, orderErrors } from './orders.constants';
+import {
+	DocumentCancellation,
+	DocumentCreation,
+	DocumentOrderDetail,
+	DocumentOrderList,
+} from './orders.docs';
 import {
 	CancelOrderDto,
 	CreateOrderDto,
@@ -33,23 +41,28 @@ import {
 } from './orders.dto';
 import { OrdersService } from './orders.service';
 
+@ApiTags('Service orders')
+@ApiCookieAuth(sessionCookie)
 @UseGuards(SessionGuard)
 @Controller('orders')
 export class OrdersController {
 	constructor(private readonly orders: OrdersService) {}
 
 	@Get()
+	@DocumentOrderList()
 	list(@Query() query: OrderQuery) {
 		return this.orders.list(query);
 	}
 
 	@Get(':id')
+	@DocumentOrderDetail()
 	detail(@Param('id', ParseUUIDPipe) id: string) {
 		return this.orders.detail(id);
 	}
 
 	@Post()
 	@Audited()
+	@DocumentCreation()
 	async create(
 		@Body() body: CreateOrderDto,
 		@Headers(idempotencyHeader) key: string | undefined,
@@ -70,11 +83,15 @@ export class OrdersController {
 	}
 
 	@Patch(':id')
+	@DocumentOrderDetail()
+	@ApiHeader({ name: csrfHeader, required: true })
 	edit(@Param('id', ParseUUIDPipe) id: string, @Body() body: EditOrderDto) {
 		return this.orders.edit(id, body);
 	}
 
 	@Patch(':id/status')
+	@DocumentOrderDetail()
+	@ApiHeader({ name: csrfHeader, required: true })
 	advance(
 		@Param('id', ParseUUIDPipe) id: string,
 		@Body() body: UpdateStatusDto,
@@ -86,6 +103,7 @@ export class OrdersController {
 	@Patch(':id/cancel')
 	@UseGuards(AdminGuard)
 	@Audited()
+	@DocumentCancellation()
 	cancel(
 		@Param('id', ParseUUIDPipe) id: string,
 		@Body() body: CancelOrderDto,

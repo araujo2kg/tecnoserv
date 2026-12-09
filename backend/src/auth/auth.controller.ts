@@ -9,14 +9,16 @@ import {
 	Res,
 	UseGuards,
 } from '@nestjs/common';
+import { ApiCookieAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { requireActor, type ApiRequest } from '../shared/http/request-context';
-import { sessionCookie, sessionDuration } from './auth.constants';
+import { csrfHeader, sessionCookie, sessionDuration } from './auth.constants';
 import { AuthService } from './auth.service';
 import { cookieOptions } from './auth.session';
 import { LoginDto } from './login.dto';
 import { SessionGuard } from './session.guard';
 
+@ApiTags('Authentication')
 @Controller('auth')
 export class AuthController {
 	constructor(private readonly auth: AuthService) {}
@@ -41,6 +43,7 @@ export class AuthController {
 	}
 
 	@Get('session')
+	@ApiCookieAuth(sessionCookie)
 	@UseGuards(SessionGuard)
 	session(
 		@Req() request: ApiRequest,
@@ -55,6 +58,8 @@ export class AuthController {
 
 	@Post('logout')
 	@HttpCode(HttpStatus.NO_CONTENT)
+	@ApiCookieAuth(sessionCookie)
+	@ApiHeader({ name: csrfHeader, required: true })
 	@UseGuards(SessionGuard)
 	async logout(
 		@Req() request: ApiRequest,
