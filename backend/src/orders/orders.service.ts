@@ -8,12 +8,13 @@ import { Database } from '../database/database.service';
 import { Prisma } from '../generated/prisma/client';
 import type { OrderStatus } from '../generated/prisma/enums';
 import { hash } from '../shared/crypto/hash';
-import type { Account } from '../shared/http/request-context';
+import type { AuditContext, Account } from '../shared/http/request-context';
 import { nextStatus, orderErrors } from './orders.constants';
 import type {
 	CreateOrderDto,
 	EditOrderDto,
 	UpdateStatusDto,
+	CancelOrderDto,
 	OrderQuery,
 } from './orders.dto';
 import { orderSelect, OrdersRepository } from './orders.repository';
@@ -40,12 +41,12 @@ export class OrdersService {
 	}
 
 	/** Reuses the existing order when a concurrent submission wins the unique key. */
-	async create(body: CreateOrderDto, key: string, account: Account) {
+	async create(body: CreateOrderDto, key: string, audit: AuditContext) {
 		const idempotencyKey = hash(key);
 		const requestDigest = hash(
 			JSON.stringify([body.deviceId.toLowerCase(), body.issue]),
 		);
-		const scope = { creatorId: account.id, idempotencyKey };
+		const scope = { creatorId: audit.actorId, idempotencyKey };
 
 		try {
 			const order = await this.database.$transaction(
@@ -73,9 +74,17 @@ export class OrdersService {
 					await transaction.orderStatusHistory.create({
 						data: {
 							orderId: created.id,
-							actorId: account.id,
+							actorId: audit.actorId,
 							to: 'OPEN',
 							version: 0,
+						},
+					});
+
+					await transaction.auditEvent.create({
+						data: {
+							...audit,
+							targetId: created.id,
+							action: 'ORDER_CREATED',
 						},
 					});
 
@@ -159,6 +168,32 @@ export class OrdersService {
 				body.version,
 				actor.id,
 			);
+		});
+
+		return this.detail(id);
+	}
+
+	async cancel(id: string, body: CancelOrderDto, audit: AuditContext) {
+		await this.database.$transaction(async (transaction) => {
+			const current = await this.requireActive(
+				transaction,
+				id,
+				body.version,
+			);
+
+			await this.saveStatus(
+				transaction,
+				id,
+				current.status,
+				'CANCELLED',
+				body.version,
+				audit.actorId,
+				body.reason,
+			);
+
+			await transaction.auditEvent.create({
+				data: { ...audit, targetId: id, action: 'ORDER_CANCELLED' },
+			});
 		});
 
 		return this.detail(id);

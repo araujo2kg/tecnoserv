@@ -15,10 +15,17 @@ import {
 	UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { Audited } from '../audit/audit.decorator';
+import { AdminGuard } from '../auth/admin.guard';
 import { SessionGuard } from '../auth/session.guard';
-import { requireActor, type ApiRequest } from '../shared/http/request-context';
+import {
+	requireActor,
+	requireAudit,
+	type ApiRequest,
+} from '../shared/http/request-context';
 import { idempotencyHeader, orderErrors } from './orders.constants';
 import {
+	CancelOrderDto,
 	CreateOrderDto,
 	EditOrderDto,
 	OrderQuery,
@@ -42,6 +49,7 @@ export class OrdersController {
 	}
 
 	@Post()
+	@Audited()
 	async create(
 		@Body() body: CreateOrderDto,
 		@Headers(idempotencyHeader) key: string | undefined,
@@ -54,7 +62,7 @@ export class OrdersController {
 		const { order, replay } = await this.orders.create(
 			body,
 			key,
-			requireActor(request).user,
+			requireAudit(request),
 		);
 		response.status(replay ? HttpStatus.OK : HttpStatus.CREATED);
 
@@ -73,5 +81,16 @@ export class OrdersController {
 		@Req() request: ApiRequest,
 	) {
 		return this.orders.advance(id, body, requireActor(request).user);
+	}
+
+	@Patch(':id/cancel')
+	@UseGuards(AdminGuard)
+	@Audited()
+	cancel(
+		@Param('id', ParseUUIDPipe) id: string,
+		@Body() body: CancelOrderDto,
+		@Req() request: ApiRequest,
+	) {
+		return this.orders.cancel(id, body, requireAudit(request));
 	}
 }

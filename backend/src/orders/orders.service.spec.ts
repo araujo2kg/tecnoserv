@@ -1,3 +1,4 @@
+import { ConflictException } from '@nestjs/common';
 import type { Database } from '../database/database.service';
 import { OrdersRepository } from './orders.repository';
 import { OrdersService } from './orders.service';
@@ -5,6 +6,7 @@ import { OrdersService } from './orders.service';
 function setup() {
 	const updateMany = jest.fn().mockResolvedValue({ count: 1 });
 	const addHistory = jest.fn().mockResolvedValue({});
+	const addAudit = jest.fn().mockResolvedValue({});
 	const order = {
 		id: 'order-id',
 		status: 'OPEN',
@@ -18,6 +20,7 @@ function setup() {
 			updateMany,
 		},
 		orderStatusHistory: { create: addHistory },
+		auditEvent: { create: addAudit },
 	};
 	const database = {
 		$transaction: (work: (client: typeof transaction) => unknown) =>
@@ -29,6 +32,7 @@ function setup() {
 		orders: new OrdersService(database, new OrdersRepository(database)),
 		updateMany,
 		addHistory,
+		addAudit,
 	};
 }
 
@@ -61,5 +65,24 @@ describe('Service order workflow', () => {
 				version: 1,
 			}) as unknown,
 		});
+	});
+
+	it('rejects a stale cancel request without writing history or audit', async () => {
+		const { orders, updateMany, addHistory, addAudit } = setup();
+
+		await expect(
+			orders.cancel(
+				'order-id',
+				{ version: 1, reason: 'Customer request' },
+				{
+					actorId: actor.id,
+					requestId: 'request-id',
+				},
+			),
+		).rejects.toBeInstanceOf(ConflictException);
+
+		expect(updateMany).not.toHaveBeenCalled();
+		expect(addHistory).not.toHaveBeenCalled();
+		expect(addAudit).not.toHaveBeenCalled();
 	});
 });

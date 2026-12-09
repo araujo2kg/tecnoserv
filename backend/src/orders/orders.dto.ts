@@ -69,3 +69,10 @@ export class UpdateStatusDto extends OrderVersionDto {
 	@IsEnum(OrderStatus)
 	status!: OrderStatus;
 }
+
+export class CancelOrderDto extends OrderVersionDto {
+	@trim()
+	@IsString()
+	@Length(1, 500)
+	reason!: string;
+}
