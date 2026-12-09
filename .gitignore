@@ -13,12 +13,42 @@ yarn-debug.log*
 yarn-error.log*
 lerna-debug.log*
 
-# dotenv environment variable files
+# Environment and registry credentials
 .env
-.env.development
-.env.test
-.env.production
+.env.*
+*.env
+*.env.*
+!.env.example
+.envrc
+.npmrc
 
 # temp directory
 .temp
 .tmp
+
+# Workspace build artifacts
+**/dist/
+**/coverage/
+**/node_modules/
+/backend/src/generated/
+
+# Private keys and local database artifacts
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.dump
+*.sql.gz
+*.sql.zip
+mysqldump*.sql
+/backups/
+/dumps/
