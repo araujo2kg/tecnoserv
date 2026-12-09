@@ -1,19 +1,27 @@
 import { useEffect, useState } from 'react';
 import { SignIn } from '../features/auth/sign-in';
 import type { Session } from '../features/auth/session.types';
+import { OrderList } from '../features/orders/pages/order-list';
+import { OrderCreate } from '../features/orders/pages/order-create';
+import { OrderDetail } from '../features/orders/pages/order-detail';
 import { api, ApiError, errorMessage } from '../shared/api/client';
 import { sessionExpiredEvent } from '../shared/api/api.constants';
 import { SiteHeader } from '../shared/components/site-header';
 
+type View =
+	{ kind: 'list' } | { kind: 'create' } | { kind: 'detail'; id: string };
+
 export function App() {
 	const [session, setSession] = useState<Session | null>(null);
 	const [loading, setLoading] = useState(true);
+	const [view, setView] = useState<View>({ kind: 'list' });
 	const [message, setMessage] = useState('');
 	const [loggingOut, setLoggingOut] = useState(false);
 
 	useEffect(() => {
 		const controller = new AbortController();
 		const expired = () => {
+			setView({ kind: 'list' });
 			setSession(null);
 			setMessage('');
 		};
@@ -54,6 +62,7 @@ export function App() {
 				csrf: session.csrfToken,
 			});
 			setSession(null);
+			setView({ kind: 'list' });
 		} catch (failure) {
 			setMessage(errorMessage(failure));
 		} finally {
@@ -86,7 +95,36 @@ export function App() {
 				/>
 			) : (
 				<main className="container workspace">
-					<h1>Ordens de servi?o</h1>
+					{view.kind !== 'list' && (
+						<button
+							className="text-button back"
+							type="button"
+							onClick={() => setView({ kind: 'list' })}
+						>
+							← Ordens de serviço
+						</button>
+					)}
+					{view.kind === 'list' && (
+						<OrderList
+							onCreate={() => setView({ kind: 'create' })}
+							onSelect={(id) => setView({ kind: 'detail', id })}
+						/>
+					)}
+					{view.kind === 'create' && (
+						<OrderCreate
+							session={session}
+							onCreated={(order) =>
+								setView({ kind: 'detail', id: order.id })
+							}
+						/>
+					)}
+					{view.kind === 'detail' && (
+						<OrderDetail
+							key={view.id}
+							id={view.id}
+							session={session}
+						/>
+					)}
 				</main>
 			)}
 		</>

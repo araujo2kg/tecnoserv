@@ -1,0 +1,124 @@
+.orders {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	overflow: hidden;
+}
+.orders li + li {
+	border-top: 1px solid var(--line);
+}
+.order-link {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) max-content max-content;
+	gap: 1rem;
+	align-items: center;
+	text-align: left;
+	width: 100%;
+	padding: 0.95rem 1.2rem;
+	border-radius: 0;
+	color: var(--ink);
+	background: #fff;
+}
+.order-link:hover {
+	background: #eaf5f2;
+}
+.order-link:focus-visible {
+	outline-offset: -3px;
+}
+.order-main {
+	display: grid;
+	gap: 0.2rem;
+	overflow-wrap: anywhere;
+}
+.order-main span {
+	font-weight: 400;
+}
+.order-link time {
+	font-weight: 400;
+}
+.status {
+	display: inline-block;
+	width: fit-content;
+	padding: 0.25rem 0.6rem;
+	border-radius: 2rem;
+	background: #e8f1f6;
+	color: #274c60;
+	font-weight: 650;
+	font-size: 0.79rem;
+}
+.status--in_progress {
+	background: #fff0ca;
+	color: #694709;
+}
+.status--ready_for_pickup,
+.status--completed {
+	background: #d9f1e5;
+	color: #19573e;
+}
+.status--cancelled {
+	background: #f8e9e7;
+	color: #762e27;
+}
+.pagination,
+.actions {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	flex-wrap: wrap;
+}
+.pagination {
+	justify-content: flex-end;
+	margin-top: 1rem;
+}
+.description {
+	margin-top: 0.55rem;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+.supplemental,
+.facts {
+	margin-top: 0.8rem;
+}
+.facts {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.5rem 1rem;
+}
+.facts dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+.timeline {
+	list-style: none;
+	margin: 1rem 0 0;
+	padding-left: 0.7rem;
+}
+.timeline li {
+	position: relative;
+	padding: 0 0 1.2rem 1.05rem;
+	border-left: 2px solid var(--line);
+	overflow-wrap: anywhere;
+}
+.timeline li:last-child {
+	padding-bottom: 0;
+}
+.timeline li::before {
+	content: '';
+	background: var(--accent);
+	position: absolute;
+	width: 0.65rem;
+	height: 0.65rem;
+	border-radius: 100%;
+	left: -0.39rem;
+	top: 0.4rem;
+}
+
+@media (max-width: 680px) {
+	.order-link {
+		grid-template-columns: minmax(0, 1fr) max-content;
+		gap: 0.4rem 0.7rem;
+	}
+	.order-link time {
+		grid-column: 1 / -1;
+	}
+}

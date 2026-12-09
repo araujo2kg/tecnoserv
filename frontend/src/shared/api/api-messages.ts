@@ -6,6 +6,10 @@ export const messages: Record<string, string> = {
 	CSRF_DENIED: 'A sessão não pôde validar a solicitação. Entre novamente.',
 	INVALID_INPUT: 'Revise os campos e tente novamente.',
 	NOT_FOUND: 'O registro não foi encontrado.',
+	STALE_ORDER: 'A ordem foi alterada. Recarregue os dados e tente novamente.',
+	ORDER_CLOSED: 'A ordem já foi encerrada.',
+	INVALID_TRANSITION: 'Esta mudança de status não está disponível.',
+	IDEMPOTENCY_CONFLICT: 'Esta tentativa já foi associada a outro conteúdo.',
 	TOO_MANY_ATTEMPTS:
 		'Muitas tentativas. Aguarde alguns minutos e tente novamente.',
 };
