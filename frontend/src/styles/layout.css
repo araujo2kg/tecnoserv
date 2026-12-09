@@ -1,0 +1,135 @@
+.container {
+	width: min(68rem, 100% - 2rem);
+	margin-inline: auto;
+}
+.site-header {
+	background: #fff;
+	border-bottom: 1px solid var(--line);
+}
+.header-content,
+.header-user,
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+}
+.header-content {
+	min-height: 4.5rem;
+	justify-content: space-between;
+}
+.brand {
+	font-size: 1.25rem;
+}
+.header-user {
+	min-width: 0;
+	text-align: right;
+	overflow-wrap: anywhere;
+	color: var(--muted);
+	font-size: 0.9rem;
+}
+.workspace {
+	padding-block: 3rem;
+}
+.back {
+	margin-bottom: 1.3rem;
+}
+.page-heading {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.25rem;
+	margin-bottom: 1.5rem;
+}
+.page-heading p,
+.sign-in h1 + p {
+	margin-top: 0.55rem;
+}
+.panel {
+	border: 1px solid var(--line);
+	background: #fff;
+	border-radius: 0.85rem;
+	padding: 1.35rem;
+}
+.workspace > h1 {
+	margin-bottom: 1.5rem;
+}
+.sign-in {
+	width: min(27rem, 100% - 2rem);
+	margin: clamp(2rem, 9vw, 6rem) auto;
+}
+.sign-in .panel {
+	padding: clamp(1.25rem, 6vw, 2rem);
+}
+.sign-in h1 {
+	font-size: 2rem;
+}
+.fields {
+	display: grid;
+	gap: 1rem;
+}
+.fields label {
+	display: grid;
+	gap: 0.42rem;
+	font-weight: 650;
+}
+.fields input,
+.fields select,
+.fields textarea {
+	border: 1px solid #a8bbb8;
+	border-radius: 0.45rem;
+	background: #fff;
+	color: var(--ink);
+	padding: 0.55rem 0.65rem;
+	width: 100%;
+	min-width: 0;
+	font-weight: 400;
+}
+.fields textarea {
+	resize: vertical;
+}
+.detail-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+	gap: 1rem;
+	align-items: start;
+}
+.muted {
+	color: var(--muted);
+	font-size: 0.92rem;
+}
+.error,
+.success {
+	margin-block: 0 1rem;
+	padding: 0.65rem 0.85rem;
+	border-radius: 0.5rem;
+}
+.error {
+	background: #ffebe7;
+	color: #7b251b;
+}
+.success {
+	background: #e0f4eb;
+	color: #135542;
+}
+
+summary {
+	cursor: pointer;
+	font-weight: 650;
+}
+
+@media (max-width: 680px) {
+	.workspace {
+		padding-block: 1.8rem;
+	}
+	.detail-grid {
+		grid-template-columns: 1fr;
+	}
+	.page-heading {
+		align-items: start;
+		flex-wrap: wrap;
+	}
+	.header-user {
+		justify-content: end;
+		flex-wrap: wrap;
+	}
+}
