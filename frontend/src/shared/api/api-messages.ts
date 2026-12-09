@@ -1,4 +1,5 @@
 export const messages: Record<string, string> = {
+	EMAIL_TAKEN: 'Já existe uma conta com esse e-mail.',
 	INVALID_CREDENTIALS: 'E-mail ou senha incorretos.',
 	UNAUTHENTICATED: 'A sessão expirou. Entre novamente.',
 	FORBIDDEN: 'O seu perfil não tem permissão para essa ação.',

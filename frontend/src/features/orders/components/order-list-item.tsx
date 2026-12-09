@@ -21,6 +21,7 @@ export function OrderListItem({
 						{orderLabel(order)} · {order.device.name}
 					</strong>
 					<span className="muted">{order.device.customer.name}</span>
+					<span className="order-issue">{order.issue}</span>
 				</span>
 				<StatusBadge status={order.status} />
 				<time className="muted" dateTime={order.createdAt}>

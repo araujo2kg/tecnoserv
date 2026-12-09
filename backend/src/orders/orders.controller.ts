@@ -19,6 +19,7 @@ import type { Response } from 'express';
 import { Audited } from '../audit/audit.decorator';
 import { AdminGuard } from '../auth/admin.guard';
 import { csrfHeader, sessionCookie } from '../auth/auth.constants';
+import { StaffGuard } from '../auth/staff.guard';
 import { SessionGuard } from '../auth/session.guard';
 import {
 	requireActor,
@@ -50,14 +51,14 @@ export class OrdersController {
 
 	@Get()
 	@DocumentOrderList()
-	list(@Query() query: OrderQuery) {
-		return this.orders.list(query);
+	list(@Query() query: OrderQuery, @Req() request: ApiRequest) {
+		return this.orders.list(query, requireActor(request).user);
 	}
 
 	@Get(':id')
 	@DocumentOrderDetail()
-	detail(@Param('id', ParseUUIDPipe) id: string) {
-		return this.orders.detail(id);
+	detail(@Param('id', ParseUUIDPipe) id: string, @Req() request: ApiRequest) {
+		return this.orders.detail(id, requireActor(request).user);
 	}
 
 	@Post()
@@ -76,6 +77,7 @@ export class OrdersController {
 			body,
 			key,
 			requireAudit(request),
+			requireActor(request).user,
 		);
 		response.status(replay ? HttpStatus.OK : HttpStatus.CREATED);
 
@@ -83,6 +85,7 @@ export class OrdersController {
 	}
 
 	@Patch(':id')
+	@UseGuards(StaffGuard)
 	@DocumentOrderDetail()
 	@ApiHeader({ name: csrfHeader, required: true })
 	edit(@Param('id', ParseUUIDPipe) id: string, @Body() body: EditOrderDto) {
@@ -90,6 +93,7 @@ export class OrdersController {
 	}
 
 	@Patch(':id/status')
+	@UseGuards(StaffGuard)
 	@DocumentOrderDetail()
 	@ApiHeader({ name: csrfHeader, required: true })
 	advance(

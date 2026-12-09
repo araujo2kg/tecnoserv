@@ -2,7 +2,15 @@ import { useState, type FormEvent } from 'react';
 import { api, errorMessage } from '../../shared/api/client';
 import type { Session } from './session.types';
 
-export function SignIn({ onLogin }: { onLogin: (session: Session) => void }) {
+export function SignIn({
+	onLogin,
+	onRegister,
+	registered,
+}: {
+	onLogin: (session: Session) => void;
+	onRegister: () => void;
+	registered: boolean;
+}) {
 	const [error, setError] = useState('');
 	const [pending, setPending] = useState(false);
 
@@ -44,6 +52,11 @@ export function SignIn({ onLogin }: { onLogin: (session: Session) => void }) {
 						Entre para gerenciar ordens de serviço.
 					</p>
 				</div>
+				{registered && (
+					<p className="success" role="status">
+						Conta criada. Entre com seu e-mail e senha.
+					</p>
+				)}
 				{error && (
 					<p role="alert" className="error">
 						{error}
@@ -73,6 +86,14 @@ export function SignIn({ onLogin }: { onLogin: (session: Session) => void }) {
 				</label>
 				<button disabled={pending}>
 					{pending ? 'Entrando…' : 'Entrar'}
+				</button>
+				<button
+					type="button"
+					className="text-button"
+					disabled={pending}
+					onClick={onRegister}
+				>
+					Criar conta
 				</button>
 			</form>
 		</main>

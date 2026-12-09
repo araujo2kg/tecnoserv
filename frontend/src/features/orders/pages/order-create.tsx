@@ -12,6 +12,7 @@ export function OrderCreate({
 	session: Session;
 	onCreated: (order: Order) => void;
 }) {
+	const isCustomer = session.user.role === 'CUSTOMER';
 	const [customers, setCustomers] = useState<Customer[]>([]);
 	const [devices, setDevices] = useState<Device[]>([]);
 	const [customerId, setCustomerId] = useState('');
@@ -30,6 +31,11 @@ export function OrderCreate({
 		void api<Customer[]>('/customers', { signal: controller.signal })
 			.then((data) => {
 				setCustomers(data);
+
+				if (isCustomer && data.length === 1) {
+					setLoadingDevices(true);
+					setCustomerId(data[0].id);
+				}
 			})
 			.catch((failure: unknown) => {
 				if (!controller.signal.aborted) {
@@ -42,7 +48,7 @@ export function OrderCreate({
 				}
 			});
 		return () => controller.abort();
-	}, []);
+	}, [isCustomer]);
 
 	useEffect(() => {
 		if (!customerId) {
@@ -198,6 +204,7 @@ export function OrderCreate({
 					submit={submit}
 				/>
 				<CustomerDeviceRegistration
+					canAddCustomer={!isCustomer}
 					customerId={customerId}
 					pending={pending}
 					loadingCustomers={loadingCustomers}

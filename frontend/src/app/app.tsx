@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Register } from '../features/auth/register';
 import { SignIn } from '../features/auth/sign-in';
 import type { Session } from '../features/auth/session.types';
 import { OrderList } from '../features/orders/pages/order-list';
@@ -16,6 +17,8 @@ export function App() {
 	const [loading, setLoading] = useState(true);
 	const [view, setView] = useState<View>({ kind: 'list' });
 	const [message, setMessage] = useState('');
+	const [registration, setRegistration] = useState(false);
+	const [registered, setRegistered] = useState(false);
 	const [loggingOut, setLoggingOut] = useState(false);
 
 	useEffect(() => {
@@ -86,11 +89,25 @@ export function App() {
 				<main className="container">
 					<p role="status">Verificando sessão…</p>
 				</main>
+			) : !session && registration ? (
+				<Register
+					onRegistered={() => {
+						setRegistered(true);
+						setRegistration(false);
+					}}
+					onBack={() => setRegistration(false)}
+				/>
 			) : !session ? (
 				<SignIn
+					registered={registered}
+					onRegister={() => {
+						setRegistered(false);
+						setRegistration(true);
+					}}
 					onLogin={(data) => {
 						setMessage('');
 						setSession(data);
+						setRegistered(false);
 					}}
 				/>
 			) : (

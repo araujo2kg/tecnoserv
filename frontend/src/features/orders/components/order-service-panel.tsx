@@ -4,12 +4,13 @@ import { nextStatus, statuses } from '../order-display';
 
 type Props = {
 	order: OrderDetail;
+	canEdit: boolean;
 	pending: boolean;
 	update: (endpoint: string, body: object, message: string) => Promise<void>;
 };
 
-export function OrderServicePanel({ order, pending, update }: Props) {
-	const next = nextStatus[order.status];
+export function OrderServicePanel({ order, canEdit, pending, update }: Props) {
+	const next = canEdit ? nextStatus[order.status] : undefined;
 
 	function save(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault();

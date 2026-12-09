@@ -27,6 +27,15 @@ async function seed() {
 				skipDuplicates: true,
 			});
 
+			const legacyNames = ['Conta Administradora', 'Conta Atendente'];
+
+			for (const [index, user] of fixtures.users.entries()) {
+				await transaction.user.updateMany({
+					where: { email: user.email, name: legacyNames[index] },
+					data: { name: user.name },
+				});
+			}
+
 			const attendant = await transaction.user.findUniqueOrThrow({
 				where: { email: attendantEmail },
 				select: { id: true },

@@ -99,6 +99,7 @@ export function OrderDetail({ id, session }: { id: string; session: Session }) {
 			)}
 			<div className="detail-grid">
 				<OrderServicePanel
+					canEdit={session.user.role !== 'CUSTOMER'}
 					order={order}
 					pending={pending}
 					update={update}

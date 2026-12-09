@@ -1,5 +1,6 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import {
+	ConflictException,
 	ForbiddenException,
 	HttpException,
 	HttpStatus,
@@ -8,6 +9,8 @@ import {
 	type OnModuleInit,
 } from '@nestjs/common';
 import { hash as argonHash, verify } from 'argon2';
+import { Prisma } from '../generated/prisma/client';
+import type { RegisterDto } from './register.dto';
 import { Database } from '../database/database.service';
 import { hash } from '../shared/crypto/hash';
 import type { Actor, ApiRequest } from '../shared/http/request-context';
@@ -67,6 +70,39 @@ export class AuthService implements OnModuleInit {
 		}
 
 		this.attempts.set(address, { count: 1, until: now + 15 * 60 * 1000 });
+	}
+
+	async register(body: RegisterDto, request: ApiRequest) {
+		verifyOrigin(request);
+		this.limitAttempts(request.ip ?? 'unknown');
+
+		const email = body.email.toLowerCase();
+		const passwordHash = await argonHash(body.password);
+
+		try {
+			// Prisma creates the account and its customer profile in one write.
+			return await this.database.user.create({
+				data: {
+					email,
+					passwordHash,
+					name: body.name,
+					role: 'CUSTOMER',
+					customer: {
+						create: { name: body.name, phone: body.phone },
+					},
+				},
+				select: sessionSelect,
+			});
+		} catch (error) {
+			if (
+				error instanceof Prisma.PrismaClientKnownRequestError &&
+				error.code === 'P2002'
+			) {
+				throw new ConflictException(authErrors.duplicateEmail);
+			}
+
+			throw error;
+		}
 	}
 
 	async login(body: LoginDto, request: ApiRequest) {

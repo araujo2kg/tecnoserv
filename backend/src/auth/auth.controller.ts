@@ -15,6 +15,7 @@ import { requireActor, type ApiRequest } from '../shared/http/request-context';
 import { csrfHeader, sessionCookie, sessionDuration } from './auth.constants';
 import { AuthService } from './auth.service';
 import { cookieOptions } from './auth.session';
+import { RegisterDto } from './register.dto';
 import { LoginDto } from './login.dto';
 import { SessionGuard } from './session.guard';
 
@@ -22,6 +23,11 @@ import { SessionGuard } from './session.guard';
 @Controller('auth')
 export class AuthController {
 	constructor(private readonly auth: AuthService) {}
+
+	@Post('register')
+	register(@Body() body: RegisterDto, @Req() request: ApiRequest) {
+		return this.auth.register(body, request);
+	}
 
 	@Post('login')
 	@HttpCode(HttpStatus.OK)

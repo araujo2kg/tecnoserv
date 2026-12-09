@@ -8,6 +8,10 @@ export const writeMethods = new Set(['POST', 'PATCH', 'PUT', 'DELETE']);
 export const tokenPattern = /^[a-f0-9]{64}$/;
 
 export const authErrors = {
+	duplicateEmail: {
+		code: 'EMAIL_TAKEN',
+		message: 'This email is already registered',
+	},
 	originDenied: {
 		code: 'ORIGIN_DENIED',
 		message: 'Request origin is not allowed',

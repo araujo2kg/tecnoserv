@@ -3,12 +3,12 @@ export const attendantEmail = 'atendente@tecnoserv.example';
 export const fixtures = {
 	users: [
 		{
-			name: 'Conta Administradora',
+			name: 'Camila Mendes',
 			email: 'admin@tecnoserv.example',
 			role: 'ADMIN',
 		},
 		{
-			name: 'Conta Atendente',
+			name: 'Rafael Costa',
 			email: attendantEmail,
 			role: 'ATTENDANT',
 		},

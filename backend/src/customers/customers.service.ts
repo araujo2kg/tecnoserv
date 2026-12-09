@@ -1,4 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { customerScope } from '../auth/account-scope';
+import type { Account } from '../shared/http/request-context';
 import { Database } from '../database/database.service';
 import type { CustomerDto, DeviceDto } from './customers.dto';
 
@@ -6,8 +8,9 @@ import type { CustomerDto, DeviceDto } from './customers.dto';
 export class CustomersService {
 	constructor(private readonly database: Database) {}
 
-	list() {
+	list(account: Account) {
 		return this.database.customer.findMany({
+			where: customerScope(account),
 			orderBy: [{ name: 'asc' }, { id: 'asc' }],
 		});
 	}
@@ -16,8 +19,8 @@ export class CustomersService {
 		return this.database.customer.create({ data: body });
 	}
 
-	async devices(customerId: string) {
-		await this.requireCustomer(customerId);
+	async devices(customerId: string, account: Account) {
+		await this.requireCustomer(customerId, account);
 
 		return this.database.device.findMany({
 			where: { customerId },
@@ -25,15 +28,19 @@ export class CustomersService {
 		});
 	}
 
-	async createDevice(customerId: string, { name }: DeviceDto) {
-		await this.requireCustomer(customerId);
+	async createDevice(
+		customerId: string,
+		{ name }: DeviceDto,
+		account: Account,
+	) {
+		await this.requireCustomer(customerId, account);
 
 		return this.database.device.create({ data: { customerId, name } });
 	}
 
-	private async requireCustomer(id: string) {
+	private async requireCustomer(id: string, account: Account) {
 		const customer = await this.database.customer.findUnique({
-			where: { id },
+			where: { id, AND: [customerScope(account)] },
 			select: { id: true },
 		});
 

@@ -4,6 +4,7 @@ import {
 	Injectable,
 	NotFoundException,
 } from '@nestjs/common';
+import { customerScope } from '../auth/account-scope';
 import { Database } from '../database/database.service';
 import { Prisma } from '../generated/prisma/client';
 import type { OrderStatus } from '../generated/prisma/enums';
@@ -26,12 +27,12 @@ export class OrdersService {
 		private readonly orders: OrdersRepository,
 	) {}
 
-	list(query: OrderQuery) {
-		return this.orders.list(query);
+	list(query: OrderQuery, account: Account) {
+		return this.orders.list(query, account);
 	}
 
-	async detail(id: string) {
-		const order = await this.orders.findDetails(id);
+	async detail(id: string, account?: Account) {
+		const order = await this.orders.findDetails(id, account);
 
 		if (!order) {
 			throw new NotFoundException(orderErrors.notFound);
@@ -41,7 +42,12 @@ export class OrdersService {
 	}
 
 	/** Reuses the existing order when a concurrent submission wins the unique key. */
-	async create(body: CreateOrderDto, key: string, audit: AuditContext) {
+	async create(
+		body: CreateOrderDto,
+		key: string,
+		audit: AuditContext,
+		account: Account,
+	) {
 		const idempotencyKey = hash(key);
 		const requestDigest = hash(
 			JSON.stringify([body.deviceId.toLowerCase(), body.issue]),
@@ -54,6 +60,7 @@ export class OrdersService {
 					const device = await transaction.device.findUnique({
 						where: {
 							id: body.deviceId,
+							customer: customerScope(account),
 						},
 						select: { id: true },
 					});

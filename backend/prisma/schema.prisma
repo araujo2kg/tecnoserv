@@ -11,6 +11,7 @@ datasource db {
 enum Role {
   ATTENDANT
   ADMIN
+  CUSTOMER
 }
 
 enum OrderStatus {
@@ -37,6 +38,7 @@ model User {
   name         String               @db.VarChar(100)
   passwordHash String               @db.VarChar(255)
   role         Role
+  customer     Customer?
   sessions     Session[]
   orders       ServiceOrder[]
   history      OrderStatusHistory[]
@@ -57,6 +59,8 @@ model Customer {
   id      String   @id @default(uuid()) @db.Char(36)
   name    String   @db.VarChar(100)
   phone   String   @db.VarChar(30)
+  userId  String?  @unique @db.Char(36)
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   devices Device[]
 
   @@index([name])
